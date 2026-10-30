@@ -1,8 +1,7 @@
-#!/usr/bin/python 
-#-*- coding: UTF-8 -*-
+# -*- coding: UTF-8 -*-
 # __init__.py: Defines the module for musictheory.
 #
-# Copyright (c) 2008-2020 Peter Murphy <peterkmurphy@gmail.com>
+# Copyright (c) 2008-2026 Peter Murphy <peterkmurphy@gmail.com>
 # All rights reserved.
 #
 # Redistribution and use in source and binary forms, with or without
@@ -12,8 +11,8 @@
 #     * Redistributions in binary form must reproduce the above copyright
 #       notice, this list of conditions and the following disclaimer in the
 #       documentation and/or other materials provided with the distribution.
-#     * The names of its contributors may not be used to endorse or promote 
-#       products derived from this software without specific prior written 
+#     * The names of its contributors may not be used to endorse or promote
+#       products derived from this software without specific prior written
 #       permission.
 #
 # THIS SOFTWARE IS PROVIDED BY THE CONTRIBUTORS ''AS IS'' AND ANY
@@ -27,10 +26,29 @@
 # (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 # SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
-__all__ = ["musutility", "temperament", "scales", "chords"];
+from typing import TYPE_CHECKING
+
+from . import musutility, scales, temperament
+
+# chords registers global chord definitions on import. Keep it lazy so unit
+# tests that expect a sparsely populated WestTemp chord map still work.
+if TYPE_CHECKING:
+    from . import chords as chords
+
+__all__ = ["chords", "musutility", "scales", "temperament"]
 __author__ = "Peter Murphy (peterkmurphy@gmail.com)"
-__version__ = "0.6"
-__copyright__ = "Copyright (c) 2008-2020 Peter Murphy"
+__version__ = "0.7"
+__copyright__ = "Copyright (c) 2008-2026 Peter Murphy"
 __license__ = "BSD (3 clause)"
 __package__ = "musictheory"
-    
+
+
+def __getattr__(name: str):
+    if name == "chords":
+        # importlib avoids re-entering this __getattr__ (unlike "from . import chords")
+        import importlib
+
+        module = importlib.import_module(".chords", __name__)
+        globals()["chords"] = module
+        return module
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

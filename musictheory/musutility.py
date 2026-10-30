@@ -1,8 +1,7 @@
-#!/usr/bin/python 
-#-*- coding: UTF-8 -*-
+# -*- coding: UTF-8 -*-
 # musutility.py: Defines utility functions not properly part of other modules.
 #
-# Copyright (c) 2008-2020 Peter Murphy <peterkmurphy@gmail.com>
+# Copyright (c) 2008-2026 Peter Murphy <peterkmurphy@gmail.com>
 # All rights reserved.
 #
 # Redistribution and use in source and binary forms, with or without
@@ -12,8 +11,8 @@
 #     * Redistributions in binary form must reproduce the above copyright
 #       notice, this list of conditions and the following disclaimer in the
 #       documentation and/or other materials provided with the distribution.
-#     * The names of its contributors may not be used to endorse or promote 
-#       products derived from this software without specific prior written 
+#     * The names of its contributors may not be used to endorse or promote
+#       products derived from this software without specific prior written
 #       permission.
 #
 # THIS SOFTWARE IS PROVIDED BY THE CONTRIBUTORS ''AS IS'' AND ANY
@@ -27,146 +26,220 @@
 # (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 # SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
-import sys;
-import codecs;
-import unittest;
+"""Provides sequence helpers used by scales, chords, and HTML table formatting."""
 
-# One of the common problems with python 2.x is that its print function does 
-# not handle Unicode strings with characters values greater than 127. For this
-# reason, we provide our own. It is used only for debugging. 
+from __future__ import annotations
 
-def printunicode(value, encoding = "utf-8"):
-    """ Prints an unescaped unicode string to the system console. """
-    uval = str(value);
-    sys.stdout.write(codecs.encode(uval + '\n', encoding));
+from collections.abc import Callable, Sequence
+from typing import TypeVar
 
-# Make sequences representable as strings.
+T = TypeVar("T")
 
-def seqtostr(value):
-    """ Writes a sequence as a comma delimited string. """
-    output = "";
-    if not value:
-        return output;
-    for i in value:
-        output += str(i) + ", ";
-        
-# Trim the last two characters.
-
-    return output[:-2];
+# Sequence helpers used by scales, chords, and HTML table formatting.
 
 
-# The next few functions are for rotating sequences and choosing "multiple
-# element slices" See multislice for more information.
+def seqtostr(value: Sequence[object]) -> str:
+    """Returns the items of *value* as a comma-separated string.
 
-def rotate(seq, offset):
-    """ Rotates a seq to the left by offset places; the elements shifted off
-    are inserted back at the end. By setting offset to the negative number -N,
-    this function rotates the sequence N places.
-    
-    Note: this algorithm is a modification of one originally provided by
-    Thorsten Kampe; this version handles zero sequences and right shifts. See:
+    Example::
+
+        seqtostr([1, 2, 3]) == "1, 2, 3"
+
+    An empty sequence yields ``""``. Prefer ``repseq()`` when each item
+    needs a ``pre_process`` transform.
+
+    Args:
+        value: Items to join.
+
+    Returns:
+        Comma-separated string form of *value*.
+    """
+    return ", ".join(str(i) for i in value)
+
+
+def rotate[T](seq: Sequence[T], offset: int) -> Sequence[T]:
+    """Returns a copy of *seq* rotated left by *offset* places.
+
+    Elements shifted off the front are appended at the end. A negative
+    *offset* rotates right by ``abs(offset)`` places. An empty sequence or
+    ``offset == 0`` returns *seq* unchanged.
+
+    Adapted from an algorithm by Thorsten Kampe (with support for empty
+    sequences and right shifts):
     http://bytes.com/topic/python/answers/36070-rotating-lists
+
+    Args:
+        seq: Sequence to rotate.
+        offset: Places to rotate left (negative rotates right).
+
+    Returns:
+        The rotated sequence (or *seq* itself when there is nothing to do).
     """
     if (len(seq) == 0) or (offset == 0):
-        return seq;
+        return seq
     else:
-        offsetmod = offset % len(seq);
-        return seq[offsetmod:] + seq[:offsetmod];
+        offsetmod = offset % len(seq)
+        as_list = list(seq)
+        return as_list[offsetmod:] + as_list[:offsetmod]
 
-def scalar_addition(seq, scalar, mod = 0):
-    """ Returns the result of adding scalar (a number) to all elements in seq.
-        If mod is not 0, then all addition occurs modulo mod. 
-    
-        Note: this function is an "analogue" of scalar multiplication - an 
-        operation where every element in a sequence is multiplied by a scalar.
-        We can also use this function to perform "scalar subtraction" - the
-        subtraction of a scalar from all elements in a sequence. 
+
+def scalar_addition(seq: Sequence[int], scalar: int, mod: int = 0) -> list[int]:
+    """Returns *seq* with *scalar* added to every element.
+
+    Args:
+        seq: Sequence of numbers.
+        scalar: Value added to each element (use a negative value to subtract).
+        mod: If non-zero, each sum is taken modulo *mod*. If ``0`` (default),
+            no modulus is applied.
+
+    Returns:
+        New list of summed (and optionally wrapped) values.
+
+    This is the additive counterpart of scalar multiplication on a sequence.
     """
     if mod == 0:
-        return [(index + scalar) for index in seq];
+        return [(index + scalar) for index in seq]
     else:
-        return [((index + scalar) % mod) for index in seq];
+        return [((index + scalar) % mod) for index in seq]
 
-def rotate_and_zero(seq, offset, mod = 0):
-    """ Returns the result of:
-        (a) rotating a sequence to a given offset; and then,
-        (b) scalar subtracting the resulting first element from the rotated
-            sequence.
-        The result always begins with zero (except when seq is []).
-        If mod is not 0, then all subtraction occurs modulo mod.
-        
-        Note: this function is useful in generating different modes of a scale
-        and different synonyms of a chord.
+
+def rotate_and_zero(seq: Sequence[int], offset: int, mod: int = 0) -> Sequence[int]:
+    """Rotate *seq*, then shift values so the first element becomes 0.
+
+    Steps:
+
+    1. Rotate left by *offset* (see ``rotate()``).
+    2. Subtract the new first element from every entry (via
+       ``scalar_addition()``), optionally modulo *mod*.
+
+    The result always starts with ``0`` unless *seq* is empty. Used when
+    deriving scale modes and chord inversions / synonyms.
+
+    Args:
+        seq: Sequence of numbers.
+        offset: Left-rotation distance (see ``rotate()``).
+        mod: If non-zero, apply modulus after the zeroing shift. If ``0``
+            (default), no modulus is applied.
+
+    Returns:
+        Rotated-and-zeroed sequence, or *seq* unchanged when empty.
     """
     if len(seq) == 0:
-        return seq;
-    rotated_seq = rotate(seq, offset);
-    first_elem = rotated_seq[0];
-    return scalar_addition(rotated_seq, 0 - first_elem, mod);
+        return seq
+    rotated_seq = rotate(seq, offset)
+    first_elem = rotated_seq[0]
+    return scalar_addition(rotated_seq, 0 - first_elem, mod)
 
-def multislice(seq, slice, mod = 0, offset = 0):
-    """ The multislice function takes a multiple-element-slice (see below) of
-        a sequence, rotates it if necessary afterward, and returns it. The
-        arguments:
-        seq: a sequence to slice and/or rotate.
-        slice: another sequence which specifies the elements preserved in seq.
-            This consists of integers, which indicate the indices of elements
-            in seq to preserve. If i is in slice, then seq[i] is
-            preserved; otherwise, it is discarded. (Slicing always happens
-            before rotation).
-        mod: if present, then all indices in slice are taken modulo this
-            number. I.e., seq[j] is preserved if and only if j some k modulo
-            mod, where k is in slice.
-        offset: after slicing, this sequence is rotated this number of places.
+
+def multislice[T](
+    seq: Sequence[T],
+    indices: Sequence[int],
+    mod: int = 0,
+    offset: int = 0,
+) -> list[T]:
+    """Picks elements of *seq* by index, after an optional left rotation.
+
+    Args:
+        seq: Source sequence.
+        indices: Indices into the (rotated) sequence. Each entry selects
+            one element; order in *indices* is preserved in the result.
+        mod: If non-zero, each index is reduced with ``index % mod`` before
+            lookup. If ``0`` (default), indices are used as given.
+        offset: Left-rotate *seq* by this many places **before** indexing
+            (see ``rotate()``).
+
+    Returns:
+        List of selected elements.
+
+    Note:
+        Despite the historical name “slice”, this is an index gather, not a
+        Python ``slice`` object. Rotation runs first; indexing second.
     """
     if mod == 0:
-        return [rotate(seq, offset)[index] for index in slice];
+        return [rotate(seq, offset)[index] for index in indices]
     else:
-        return [rotate(seq, offset)[index % mod] for index in slice];
+        return [rotate(seq, offset)[index % mod] for index in indices]
 
-def repseq(seq, pre_process = lambda x: x):
-    """ Generates a unicode string from the items in seq delimited by commas.
-        For example repseq([1, 2, 3]) produces "1, 2, 3". Arguments:
-        seq: a sequence of items.
-        pre_process: a function taking one argument and returning another. The
-            function will execute this on each item in seq before concatenating
-            them together. By default, nothing is done to each argument.
+
+def repseq(
+    seq: Sequence[object],
+    pre_process: Callable[[object], object] = lambda x: x,
+) -> str:
+    """Returns the items of *seq* as a comma-separated string.
+
+    Example::
+
+        repseq([1, 2, 3]) == "1, 2, 3"
+        repseq([1, 2], lambda x: x * 2) == "2, 4"
+
+    Args:
+        seq: Sequence of items.
+        pre_process: Called on each item before ``str(...)``. Default is
+            the identity function.
+
+    Returns:
+        Comma-separated string form of the (possibly transformed) items.
+
+    See also ``seqtostr()`` for the simpler no-transform case.
     """
-    SPACECOMMA = ", ";
+    SPACECOMMA = ", "
     if len(seq) == 0:
-        return "";
-    str_out = ''.join([(str(pre_process(item)) + SPACECOMMA) 
-        for item in seq[:-1]]) + str(pre_process(seq[-1]));
-    return str_out;
+        return ""
+    str_out = "".join(
+        [(str(pre_process(item)) + SPACECOMMA) for item in seq[:-1]]
+    ) + str(pre_process(seq[-1]))
+    return str_out
 
-def enl_seq(seq_of_seq, otherentries):
-    """ Returns a sequence of sequences, with each element consisting of an
-        element from otherentries appended to a sequence from seq_of_seq.
 
-        Note: this is used for building chords.
+def enl_seq[T](
+    seq_of_seq: Sequence[Sequence[T]],
+    otherentries: Sequence[T],
+) -> list[list[T]]:
+    """Extends each sequence in *seq_of_seq* with each value in *otherentries*.
+
+    For every ``row`` in *seq_of_seq* and every ``item`` in *otherentries*,
+    append ``list(row) + [item]`` to the result (Cartesian expansion by one
+    element). Used when building chord tone patterns.
+
+    Example::
+
+        enl_seq([[0, 4]], [7, 8]) == [[0, 4, 7], [0, 4, 8]]
+
+    Args:
+        seq_of_seq: Rows to extend (each row is a sequence of items).
+        otherentries: Values to append, one per output row variant.
+
+    Returns:
+        All ``list(row) + [item]`` combinations.
     """
-    ret = [];
+    ret: list[list[T]] = []
     for i in seq_of_seq:
         for j in otherentries:
-            ret.append(i + [j]);
-    return ret;
+            ret.append(list(i) + [j])
+    return ret
 
-def norm_seq(seq, mod):
-    """ This function takes a sequence (of numbers) and "normalizes" it. To  
-        be specific, it evaluates all numbers inside seq modulo mod. The
-        result is then sorted, and any duplicates are removed. 
-        
-        Note: this function is useful for looking up chords by their patterns.
+
+def norm_seq(seq: Sequence[int], mod: int) -> list[int]:
+    """Returns the sorted unique residues of *seq* modulo *mod*.
+
+    Each value is reduced with ``x % mod``, duplicates are removed, and the
+    result is sorted ascending. Useful for looking up chords by pitch-class
+    pattern.
+
+    Args:
+        seq: Sequence of numbers.
+        mod: Modulus applied to each value (must be non-zero in practice).
+
+    Returns:
+        Sorted list of unique residues modulo *mod*.
     """
-    sorted_seq = sorted([x % mod for x in seq]);
+    sorted_seq = sorted([x % mod for x in seq])
 
-# We remove duplicates. The following code is straight outta the Python FAQ.
-    
+    # Remove duplicates (Python FAQ idiom).
     last = sorted_seq[-1]
-    for i in range(len(sorted_seq)-2, -1, -1):
+    for i in range(len(sorted_seq) - 2, -1, -1):
         if last == sorted_seq[i]:
             del sorted_seq[i]
         else:
             last = sorted_seq[i]
-    return sorted_seq;
-
+    return sorted_seq

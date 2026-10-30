@@ -1,0 +1,320 @@
+0,5	Power Fourth	4
+0,7	Power Fifth	5
+0,6	Tritone	T
+0,8	Power Sharp Fifth	+5
+0,9	Power Sixth	6
+0,4	Power Third	3
+0,3,9	Minor Add 6th No 5th	min6 no5
+0,2,5	Suspend 2nd No 5th	sus2 no5
+0,3,17	Minor Add 11th No 5th	min add11 no5
+0,4,9	Major Add 6th No 5th	maj6 no5
+0,2,5,8	Suspend 2nd Add Sharp 5th	sus2 add+5
+0,2,5,6	Suspend 2nd Add Flat 5th	sus2 add-5
+0,2,6,9	Suspend 2nd Flat 5th Add 6th	sus2-5 add6
+0,6,10,14	9th Flat 5th No 3rd	9-5 no 3
+0,2,7,17	Suspend 2nd Add 11th	sus2 add11
+0,2,7,9	Suspend 2nd Add 6th	sus2 add6
+0,3,10,17	Minor 11th No 9th No 5th	m11 no9 no5
+0,7,11,14	Major 9th No 3rd	maj9 no 3
+0,4,9,11	Major 6th / 7th No 5th	maj6/7 no5
+0,7,10,14	9th No 3rd	9 no 3
+0,7,10,14,17	11th No 3rd	11 no 3
+0,7,11,14,17	Major / Minor 11th No 3rd	maj / min11 no 3
+0,7,10,14,17,21	13th No 3rd	13 no 3
+0,7,11,14,17,21	Major / Minor 13th No 3rd	maj / min13 no 3
+0,3,6,9	Diminish 7th	dim7
+0,3,6,9,13	Diminish 9th	dim9
+0,3,6,9,13,16	Diminish 11th	dim11
+0,3,6,9,13,16,20	Diminish 13th	dim13
+0,3,6	Diminish 5th	dim5
+0,3,6,13	Diminish 5th Add Flat 9th	dim5 add-9
+0,3,6,14	Diminish 5th Add 9th	dim5 add9
+0,3,6,17	Diminish 5th Add 11th	dim5 add11
+0,3,6,20	Diminish 5th Add Flat 6th	dim5 add-6
+0,3,6,20,13	Diminish 5th Add Flat 6th Add Flat 9th	dim5 add-6 add-9
+0,3,6,20,14	Diminish 5th Add Flat 6th Add 9th	dim5 add-6 add9
+0,3,6,21,13	Diminish 5th Add 6th Add Flat 9th	dim5 add6 add-9
+0,3,6,21,14	Diminish 5th Add 6th Add 9th	dim5 add6 add9
+0,3,7	Minor	min
+0,3,7,13	Minor Add Flat 9th	min add-9
+0,3,7,14	Minor Add 9th	min add9
+0,3,7,17	Minor Add 11th	min add11
+0,3,7,18	Minor Add Sharp 11th	min add+11
+0,3,7,20	Minor Add Flat 6th	min add-6
+0,3,7,20,13	Minor Add Flat 6th Add Flat 9th	min add-6 add-9
+0,3,7,20,14	Minor Add Flat 6th Add 9th	min add-6 add9
+0,3,7,21	Minor Add 6th	min add6
+0,3,7,21,13	Minor Add 6th Add Flat 9th	min add6 add-9
+0,3,7,21,14	Minor Add 6th Add 9th	min add6 add9
+0,3,8	Minor Sharp 5th	min+5
+0,3,8,13	Minor Sharp 5th Add Flat 9th	min+5 add-9
+0,3,8,14	Minor Sharp 5th Add 9th	min+5 add9
+0,3,8,17	Minor Sharp 5th Add 11th	min+5 add11
+0,3,8,18	Minor Sharp 5th Add Sharp 11th	min+5 add+11
+0,3,8,20	Minor Sharp 5th Add Flat 6th	min+5 add-6
+0,3,8,20,13	Minor Sharp 5th Add Flat 6th Add Flat 9th	min+5 add-6 add-9
+0,3,8,20,14	Minor Sharp 5th Add Flat 6th Add 9th	min+5 add-6 add9
+0,3,8,21	Minor Sharp 5th Add 6th	min+5 add6
+0,3,8,21,13	Minor Sharp 5th Add 6th Add Flat 9th	min+5 add6 add-9
+0,3,8,21,14	Minor Sharp 5th Add 6th Add 9th	min+5 add6 add9
+0,4,6	Major Flat 5th	-5
+0,4,6,13	Major Flat 5th Add Flat 9th	-5 add-9
+0,4,6,14	Major Flat 5th Add 9th	-5 add9
+0,4,6,15	Major Flat 5th Add Sharp 9th	-5 add+9
+0,4,6,17	Major Flat 5th Add 11th	-5 add11
+0,4,6,20	Major Flat 5th Add Flat 6th	-5 add-6
+0,4,6,20,13	Major Flat 5th Add Flat 6th Add Flat 9th	-5 add-6 add-9
+0,4,6,20,14	Major Flat 5th Add Flat 6th Add 9th	-5 add-6 add9
+0,4,6,20,15	Major Flat 5th Add Flat 6th Add Sharp 9th	-5 add-6 add+9
+0,4,6,21	Major Flat 5th Add 6th	-5 add6
+0,4,6,21,13	Major Flat 5th Add 6th Add Flat 9th	-5 add6 add-9
+0,4,6,21,14	Major Flat 5th Add 6th Add 9th	-5 add6 add9
+0,4,6,21,15	Major Flat 5th Add 6th Add Sharp 9th	-5 add6 add+9
+0,4,7	Major	maj
+0,4,7,13	Major Add Flat 9th	maj add-9
+0,4,7,14	Major Add 9th	maj add9
+0,4,7,15	Major Add Sharp 9th	maj add+9
+0,4,7,17	Major Add 11th	maj add11
+0,4,7,18	Major Add Sharp 11th	maj add+11
+0,4,7,20	Major Add Flat 6th	maj add-6
+0,4,7,20,13	Major Add Flat 6th Add Flat 9th	maj add-6 add-9
+0,4,7,20,14	Major Add Flat 6th Add 9th	maj add-6 add9
+0,4,7,20,15	Major Add Flat 6th Add Sharp 9th	maj add-6 add+9
+0,4,7,21	Major Add 6th	maj add6
+0,4,7,21,13	Major Add 6th Add Flat 9th	maj add6 add-9
+0,4,7,21,14	Major Add 6th Add 9th	maj add6 add9
+0,4,7,21,15	Major Add 6th Add Sharp 9th	maj add6 add+9
+0,4,8	Augment	+
+0,4,8,13	Augment Add Flat 9th	+ add-9
+0,4,8,14	Augment Add 9th	+ add9
+0,4,8,15	Augment Add Sharp 9th	+ add+9
+0,4,8,17	Augment Add 11th	+ add11
+0,4,8,18	Augment Add Sharp 11th	+ add+11
+0,4,8,20	Augment Add Flat 6th	+ add-6
+0,4,8,20,13	Augment Add Flat 6th Add Flat 9th	+ add-6 add-9
+0,4,8,20,14	Augment Add Flat 6th Add 9th	+ add-6 add9
+0,4,8,20,15	Augment Add Flat 6th Add Sharp 9th	+ add-6 add+9
+0,4,8,21	Augment Add 6th	+ add6
+0,4,8,21,13	Augment Add 6th Add Flat 9th	+ add6 add-9
+0,4,8,21,14	Augment Add 6th Add 9th	+ add6 add9
+0,4,8,21,15	Augment Add 6th Add Sharp 9th	+ add6 add+9
+0,5,6	Suspend Flat 5th	sus-5
+0,5,7	Suspend	sus
+0,5,8	Suspend Sharp 5th	sus+5
+0,6,7	Suspend Sharp 4th	sus+4
+0,6,8	Suspend Sharp 4th Sharp 5th	sus+4+5
+0,2,6	Suspend 2nd Flat 5th	sus2-5
+0,2,7	Suspend 2nd	sus2
+0,2,8	Suspend 2nd Sharp 5th	sus2+5
+0,1,6	Suspend Flat 2nd Flat 5th	sus-2-5
+0,1,7	Suspend Flat 2nd	sus-2
+0,1,8	Suspend Flat 2nd Sharp 5th	sus-2+5
+0,3,6,10	Minor 7th Flat 5th	min7-5
+0,3,6,11	Major / Minor 7th Flat 5th	maj / min7-5
+0,3,7,10	Minor 7th	min7
+0,3,7,11	Major / Minor 7th	maj / min7
+0,3,8,10	Minor 7th Sharp 5th	min7+5
+0,3,8,11	Major / Minor 7th Sharp 5th	maj / min7+5
+0,4,6,10	7th Flat 5th	7-5
+0,4,6,11	Major 7th Flat 5th	maj7-5
+0,4,7,10	7th	7
+0,4,7,11	Major 7th	maj7
+0,4,8,10	7th Sharp 5th	7+5
+0,4,8,11	Major 7th Sharp 5th	maj7+5
+0,3,6,10,13	Minor 7th Flat 9th Flat 5th	min7-9-5
+0,3,6,10,14	Minor 9th Flat 5th	min9-5
+0,3,6,11,13	Major / Minor 7th Flat 9th Flat 5th	maj / min7-9-5
+0,3,6,11,14	Major / Minor 9th Flat 5th	maj / min9-5
+0,3,7,10,13	Minor 7th Flat 9th	min7-9
+0,3,7,10,14	Minor 9th	min9
+0,3,7,11,13	Major / Minor 7th Flat 9th	maj / min7-9
+0,3,7,11,14	Major / Minor 9th	maj / min9
+0,3,8,10,13	Minor 7th Flat 9th Sharp 5th	min7-9+5
+0,3,8,10,14	Minor 9th Sharp 5th	min9+5
+0,3,8,11,13	Major / Minor 7th Flat 9th Sharp 5th	maj / min7-9+5
+0,3,8,11,14	Major / Minor 9th Sharp 5th	maj / min9+5
+0,4,6,10,13	7th Flat 9th Flat 5th	7-9-5
+0,4,6,10,14	9th Flat 5th	9-5
+0,4,6,10,15	7th Sharp 9th Flat 5th	7+9-5
+0,4,6,11,13	Major 7th Flat 9th Flat 5th	maj7-9-5
+0,4,6,11,14	Major 9th Flat 5th	maj9-5
+0,4,6,11,15	Major 7th Sharp 9th Flat 5th	maj7+9-5
+0,4,7,10,13	7th Flat 9th	7-9
+0,4,7,10,14	9th	9
+0,4,7,10,15	7th Sharp 9th	7+9
+0,4,7,11,13	Major 7th Flat 9th	maj7-9
+0,4,7,11,14	Major 9th	maj9
+0,4,7,11,15	Major 7th Sharp 9th	maj7+9
+0,4,8,10,13	7th Flat 9th Sharp 5th	7-9+5
+0,4,8,10,14	9th Sharp 5th	9+5
+0,4,8,10,15	7th Sharp 9th Sharp 5th	7+9+5
+0,4,8,11,13	Major 7th Flat 9th Sharp 5th	maj7-9+5
+0,4,8,11,14	Major 9th Sharp 5th	maj9+5
+0,4,8,11,15	Major 7th Sharp 9th Sharp 5th	maj7+9+5
+0,3,6,10,13,17	Minor 11th Flat 9th Flat 5th	min11-9-5
+0,3,6,10,14,17	Minor 11th Flat 5th	min11-5
+0,3,6,11,13,17	Major / Minor 11th Flat 9th Flat 5th	maj / min11-9-5
+0,3,6,11,14,17	Major / Minor 11th Flat 5th	maj / min11-5
+0,3,7,10,13,17	Minor 11th Flat 9th	min11-9
+0,3,7,10,13,18	Minor 7th Sharp 11th Flat 9th	min7+11-9
+0,3,7,10,14,17	Minor 11th	min11
+0,3,7,10,14,18	Minor 9th Sharp 11th	min9+11
+0,3,7,11,13,17	Major / Minor 11th Flat 9th	maj / min11-9
+0,3,7,11,13,18	Major / Minor 7th Sharp 11th Flat 9th	maj / min7+11-9
+0,3,7,11,14,17	Major / Minor 11th	maj / min11
+0,3,7,11,14,18	Major / Minor 9th Sharp 11th	maj / min9+11
+0,3,8,10,13,17	Minor 11th Flat 9th Sharp 5th	min11-9+5
+0,3,8,10,13,18	Minor 7th Sharp 11th Flat 9th Sharp 5th	min7+11-9+5
+0,3,8,10,14,17	Minor 11th Sharp 5th	min11+5
+0,3,8,10,14,18	Minor 9th Sharp 11th Sharp 5th	min9+11+5
+0,3,8,11,13,17	Major / Minor 11th Flat 9th Sharp 5th	maj / min11-9+5
+0,3,8,11,13,18	Major / Minor 7th Sharp 11th Flat 9th Sharp 5th	maj / min7+11-9+5
+0,3,8,11,14,17	Major / Minor 11th Sharp 5th	maj / min11+5
+0,3,8,11,14,18	Major / Minor 9th Sharp 11th Sharp 5th	maj / min9+11+5
+0,4,6,10,13,17	11th Flat 9th Flat 5th	11-9-5
+0,4,6,10,14,17	11th Flat 5th	11-5
+0,4,6,10,15,17	11th Sharp 9th Flat 5th	11+9-5
+0,4,6,11,13,17	Major 11th Flat 9th Flat 5th	maj11-9-5
+0,4,6,11,14,17	Major 11th Flat 5th	maj11-5
+0,4,6,11,15,17	Major 11th Sharp 9th Flat 5th	maj11+9-5
+0,4,7,10,13,17	11th Flat 9th	11-9
+0,4,7,10,13,18	7th Sharp 11th Flat 9th	7+11-9
+0,4,7,10,14,17	11th	11
+0,4,7,10,14,18	9th Sharp 11th	9+11
+0,4,7,10,15,17	11th Sharp 9th	11+9
+0,4,7,10,15,18	7th Sharp 11th Sharp 9th	7+11+9
+0,4,7,11,13,17	Major 11th Flat 9th	maj11-9
+0,4,7,11,13,18	Major 7th Sharp 11th Flat 9th	maj7+11-9
+0,4,7,11,14,17	Major 11th	maj11
+0,4,7,11,14,18	Major 9th Sharp 11th	maj9+11
+0,4,7,11,15,17	Major 11th Sharp 9th	maj11+9
+0,4,7,11,15,18	Major 7th Sharp 11th Sharp 9th	maj7+11+9
+0,4,8,10,13,17	11th Flat 9th Sharp 5th	11-9+5
+0,4,8,10,13,18	7th Sharp 11th Flat 9th Sharp 5th	7+11-9+5
+0,4,8,10,14,17	11th Sharp 5th	11+5
+0,4,8,10,14,18	9th Sharp 11th Sharp 5th	9+11+5
+0,4,8,10,15,17	11th Sharp 9th Sharp 5th	11+9+5
+0,4,8,10,15,18	7th Sharp 11th Sharp 9th Sharp 5th	7+11+9+5
+0,4,8,11,13,17	Major 11th Flat 9th Sharp 5th	maj11-9+5
+0,4,8,11,13,18	Major 7th Sharp 11th Flat 9th Sharp 5th	maj7+11-9+5
+0,4,8,11,14,17	Major 11th Sharp 5th	maj11+5
+0,4,8,11,14,18	Major 9th Sharp 11th Sharp 5th	maj9+11+5
+0,4,8,11,15,17	Major 11th Sharp 9th Sharp 5th	maj11+9+5
+0,4,8,11,15,18	Major 7th Sharp 11th Sharp 9th Sharp 5th	maj7+11+9+5
+0,3,6,10,13,17,20	Minor 11th Flat 13th Flat 9th Flat 5th	min11-13-9-5
+0,3,6,10,13,17,21	Minor 13th Flat 9th Flat 5th	min13-9-5
+0,3,6,10,14,17,20	Minor 11th Flat 13th Flat 5th	min11-13-5
+0,3,6,10,14,17,21	Minor 13th Flat 5th	min13-5
+0,3,6,11,13,17,20	Major / Minor 11th Flat 13th Flat 9th Flat 5th	maj / min11-13-9-5
+0,3,6,11,13,17,21	Major / Minor 13th Flat 9th Flat 5th	maj / min13-9-5
+0,3,6,11,14,17,20	Major / Minor 11th Flat 13th Flat 5th	maj / min11-13-5
+0,3,6,11,14,17,21	Major / Minor 13th Flat 5th	maj / min13-5
+0,3,7,10,13,17,20	Minor 11th Flat 13th Flat 9th	min11-13-9
+0,3,7,10,13,17,21	Minor 13th Flat 9th	min13-9
+0,3,7,10,13,18,20	Minor 7th Flat 13th Sharp 11th Flat 9th	min7-13+11-9
+0,3,7,10,13,18,21	Minor 13th Sharp 11th Flat 9th	min13+11-9
+0,3,7,10,14,17,20	Minor 11th Flat 13th	min11-13
+0,3,7,10,14,17,21	Minor 13th	min13
+0,3,7,10,14,18,20	Minor 9th Flat 13th Sharp 11th	min9-13+11
+0,3,7,10,14,18,21	Minor 13th Sharp 11th	min13+11
+0,3,7,11,13,17,20	Major / Minor 11th Flat 13th Flat 9th	maj / min11-13-9
+0,3,7,11,13,17,21	Major / Minor 13th Flat 9th	maj / min13-9
+0,3,7,11,13,18,20	Major / Minor 7th Flat 13th Sharp 11th Flat 9th	maj / min7-13+11-9
+0,3,7,11,13,18,21	Major / Minor 13th Sharp 11th Flat 9th	maj / min13+11-9
+0,3,7,11,14,17,20	Major / Minor 11th Flat 13th	maj / min11-13
+0,3,7,11,14,17,21	Major / Minor 13th	maj / min13
+0,3,7,11,14,18,20	Major / Minor 9th Flat 13th Sharp 11th	maj / min9-13+11
+0,3,7,11,14,18,21	Major / Minor 13th Sharp 11th	maj / min13+11
+0,3,8,10,13,17,21	Minor 13th Flat 9th Sharp 5th	min13-9+5
+0,3,8,10,13,18,21	Minor 13th Sharp 11th Flat 9th Sharp 5th	min13+11-9+5
+0,3,8,10,14,17,21	Minor 13th Sharp 5th	min13+5
+0,3,8,10,14,18,21	Minor 13th Sharp 11th Sharp 5th	min13+11+5
+0,3,8,11,13,17,21	Major / Minor 13th Flat 9th Sharp 5th	maj / min13-9+5
+0,3,8,11,13,18,21	Major / Minor 13th Sharp 11th Flat 9th Sharp 5th	maj / min13+11-9+5
+0,3,8,11,14,17,21	Major / Minor 13th Sharp 5th	maj / min13+5
+0,3,8,11,14,18,21	Major / Minor 13th Sharp 11th Sharp 5th	maj / min13+11+5
+0,4,6,10,13,17,20	11th Flat 13th Flat 9th Flat 5th	11-13-9-5
+0,4,6,10,13,17,21	13th Flat 9th Flat 5th	13-9-5
+0,4,6,10,14,17,20	11th Flat 13th Flat 5th	11-13-5
+0,4,6,10,14,17,21	13th Flat 5th	13-5
+0,4,6,10,15,17,20	11th Flat 13th Sharp 9th Flat 5th	11-13+9-5
+0,4,6,10,15,17,21	13th Sharp 9th Flat 5th	13+9-5
+0,4,6,11,13,17,20	Major 11th Flat 13th Flat 9th Flat 5th	maj11-13-9-5
+0,4,6,11,13,17,21	Major 13th Flat 9th Flat 5th	maj13-9-5
+0,4,6,11,14,17,20	Major 11th Flat 13th Flat 5th	maj11-13-5
+0,4,6,11,14,17,21	Major 13th Flat 5th	maj13-5
+0,4,6,11,15,17,20	Major 11th Flat 13th Sharp 9th Flat 5th	maj11-13+9-5
+0,4,6,11,15,17,21	Major 13th Sharp 9th Flat 5th	maj13+9-5
+0,4,7,10,13,17,20	11th Flat 13th Flat 9th	11-13-9
+0,4,7,10,13,17,21	13th Flat 9th	13-9
+0,4,7,10,13,18,20	7th Flat 13th Sharp 11th Flat 9th	7-13+11-9
+0,4,7,10,13,18,21	13th Sharp 11th Flat 9th	13+11-9
+0,4,7,10,14,17,20	11th Flat 13th	11-13
+0,4,7,10,14,17,21	13th	13
+0,4,7,10,14,18,20	9th Flat 13th Sharp 11th	9-13+11
+0,4,7,10,14,18,21	13th Sharp 11th	13+11
+0,4,7,10,15,17,20	11th Flat 13th Sharp 9th	11-13+9
+0,4,7,10,15,17,21	13th Sharp 9th	13+9
+0,4,7,10,15,18,20	7th Flat 13th Sharp 11th Sharp 9th	7-13+11+9
+0,4,7,10,15,18,21	13th Sharp 11th Sharp 9th	13+11+9
+0,4,7,11,13,17,20	Major 11th Flat 13th Flat 9th	maj11-13-9
+0,4,7,11,13,17,21	Major 13th Flat 9th	maj13-9
+0,4,7,11,13,18,20	Major 7th Flat 13th Sharp 11th Flat 9th	maj7-13+11-9
+0,4,7,11,13,18,21	Major 13th Sharp 11th Flat 9th	maj13+11-9
+0,4,7,11,14,17,20	Major 11th Flat 13th	maj11-13
+0,4,7,11,14,17,21	Major 13th	maj13
+0,4,7,11,14,18,20	Major 9th Flat 13th Sharp 11th	maj9-13+11
+0,4,7,11,14,18,21	Major 13th Sharp 11th	maj13+11
+0,4,7,11,15,17,20	Major 11th Flat 13th Sharp 9th	maj11-13+9
+0,4,7,11,15,17,21	Major 13th Sharp 9th	maj13+9
+0,4,7,11,15,18,20	Major 7th Flat 13th Sharp 11th Sharp 9th	maj7-13+11+9
+0,4,7,11,15,18,21	Major 13th Sharp 11th Sharp 9th	maj13+11+9
+0,4,8,10,13,17,21	13th Flat 9th Sharp 5th	13-9+5
+0,4,8,10,13,18,21	13th Sharp 11th Flat 9th Sharp 5th	13+11-9+5
+0,4,8,10,14,17,21	13th Sharp 5th	13+5
+0,4,8,10,14,18,21	13th Sharp 11th Sharp 5th	13+11+5
+0,4,8,10,15,17,21	13th Sharp 9th Sharp 5th	13+9+5
+0,4,8,10,15,18,21	13th Sharp 11th Sharp 9th Sharp 5th	13+11+9+5
+0,4,8,11,13,17,21	Major 13th Flat 9th Sharp 5th	maj13-9+5
+0,4,8,11,13,18,21	Major 13th Sharp 11th Flat 9th Sharp 5th	maj13+11-9+5
+0,4,8,11,14,17,21	Major 13th Sharp 5th	maj13+5
+0,4,8,11,14,18,21	Major 13th Sharp 11th Sharp 5th	maj13+11+5
+0,4,8,11,15,17,21	Major 13th Sharp 9th Sharp 5th	maj13+9+5
+0,4,8,11,15,18,21	Major 13th Sharp 11th Sharp 9th Sharp 5th	maj13+11+9+5
+0,5,6,9	Suspend Diminish 7th Flat 5th	sus / dim7-5
+0,5,6,10	Suspend 7th Flat 5th	sus / 7-5
+0,5,6,11	Suspend Major 7th Flat 5th	sus / maj7-5
+0,5,7,9	Suspend Diminish 7th	sus / dim7
+0,5,7,10	Suspend 7th	sus / 7
+0,5,7,11	Suspend Major 7th	sus / maj7
+0,5,8,9	Suspend Diminish 7th Sharp 5th	sus / dim7+5
+0,5,8,10	Suspend 7th Sharp 5th	sus / 7+5
+0,5,8,11	Suspend Major 7th Sharp 5th	sus / maj7+5
+0,6,7,9	Suspend Sharp 4th Diminish 7th	sus+4 / dim7
+0,6,7,10	Suspend Sharp 4th 7th	sus+4 / 7
+0,6,7,11	Suspend Sharp 4th Major 7th	sus+4 / maj7
+0,6,8,9	Suspend Sharp 4th Diminish 7th Sharp 5th	sus+4 / dim7+5
+0,6,8,10	Suspend Sharp 4th 7th Sharp 5th	sus+4 / 7+5
+0,6,8,11	Suspend Sharp 4th Major 7th Sharp 5th	sus+4 / maj7+5
+0,3,7,9,10	Minor Sixth / Seventh	min 6 / 7
+0,4,7,9,11	Major Sixth / Seventh	maj 6 / 7
+0,3,7,9,11	Major/Minor Sixth / Seventh	maj/min 6 / 7
+0,4,7,9,10	Sixth / Seventh	6 / 7
+0,3,6,8,10	Minor Flat Sixth / Seventh Flat Fifth	min -6 / 7 -5
+0,3,6,8,11	Major/Minor Flat Sixth / Seventh Flat Fifth	maj/min -6 / 7 -5
+0,3,6,9,10	Minor Sixth / Seventh Flat Fifth	min 6 / 7 -5
+0,3,6,9,11	Major/Minor Sixth / Seventh Flat Fifth	maj/min 6 / 7 -5
+0,3,7,8,10	Minor Flat Sixth / Seventh	min -6 / 7
+0,3,7,8,11	Major/Minor Flat Sixth / Seventh	maj/min -6 / 7
+0,3,8,9,10	Minor Sixth / Seventh Sharp Fifth	min 6 / 7 +5
+0,3,8,9,11	Major/Minor Sixth / Seventh Sharp Fifth	maj/min 6 / 7 +5
+0,4,6,8,10	Flat Sixth / Seventh Flat Fifth	-6 / 7 -5
+0,4,6,8,11	Major Flat Sixth / Seventh Flat Fifth	maj -6 / 7 -5
+0,4,6,9,10	Sixth / Seventh Flat Fifth	6 / 7 -5
+0,4,6,9,11	Major Sixth / Seventh Flat Fifth	maj 6 / 7 -5
+0,4,7,8,10	Flat Sixth / Seventh	-6 / 7
+0,4,7,8,11	Major Flat Sixth / Seventh	maj -6 / 7
+0,4,8,9,10	Sixth / Seventh Sharp Fifth	6 / 7 +5
+0,4,8,9,11	Major Sixth / Seventh Sharp Fifth	maj 6 / 7 +5
+0,3,6,8,9	Diminish 7th Add Flat 6th	dim7 add -6
+0,3	Power Minor Third	-3

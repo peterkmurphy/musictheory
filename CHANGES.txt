@@ -4,3 +4,6 @@ v0.3, 06/06/2011 -- Add license information. Add more scales.
 v0.4, 24/04/2013 -- Try to make a half-decent PyPI package.
 v0.5, 14/08/2014 -- Add some experimental suspended chords.
 v0.6, 06/12/2020 -- Updated for Python 3.0 compatibility.
+v0.7, 30/10/2026 -- General Pyright code cleanup; heptatonic vs octatonic
+                    sonority sets; sonorities_for_scale; chordgentable supports
+                    variable columns and HTML factory hooks for chordgenerator.

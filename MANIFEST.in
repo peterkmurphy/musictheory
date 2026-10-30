@@ -1,4 +1,2 @@
 include *.txt
-include *.rst
-
-
+include README.md

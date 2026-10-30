@@ -1,9 +1,8 @@
-#!/usr/bin/python 
-#-*- coding: UTF-8 -*-
+# -*- coding: UTF-8 -*-
 # temperament.py: Representing musical temperaments (and storing sequences
 # associated with them).
 #
-# Copyright (c) 2008-2020 Peter Murphy <peterkmurphy@gmail.com>
+# Copyright (c) 2008-2026 Peter Murphy <peterkmurphy@gmail.com>
 # All rights reserved.
 #
 # Redistribution and use in source and binary forms, with or without
@@ -13,8 +12,8 @@
 #     * Redistributions in binary form must reproduce the above copyright
 #       notice, this list of conditions and the following disclaimer in the
 #       documentation and/or other materials provided with the distribution.
-#     * The names of its contributors may not be used to endorse or promote 
-#       products derived from this software without specific prior written 
+#     * The names of its contributors may not be used to endorse or promote
+#       products derived from this software without specific prior written
 #       permission.
 #
 # THIS SOFTWARE IS PROVIDED BY THE CONTRIBUTORS ''AS IS'' AND ANY
@@ -28,408 +27,678 @@
 # (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 # SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
+"""Musical temperaments and multi-key maps for note sequences."""
+
+from __future__ import annotations
+
+import re
+from collections.abc import Sequence
+from typing import Any
+
 # Too many ideas, so let's work on the fundamentals.
-# A musical temperament consists of the following things - keys, and their 
+# A musical temperament consists of the following things - keys, and their
 # positions within it. For example, we will start with the 12 chromatic
 # scale. We only need to specify the seven natural keys, and their position
 # within it. Doing anymore is overkill. For example, this code does not concern
 # itself with the frequencies of notes in Hz.
 
-import re;
-import unittest;
-from .musutility import rotate, multislice, repseq;
-
 # Unicode string constants for music notation.
 
-M_SHARP = "\u266f";
-M_NATURAL = "\u266e";
-M_FLAT = "\u266d";
+M_SHARP = "\u266f"
+M_NATURAL = "\u266e"
+M_FLAT = "\u266d"
+M_HALFSHARP = "\U0001d12c"
+M_ONEHALFSHARP = "\U0001d12e"
+M_HALFFLAT = "\U0001d12d"
+M_ONEHALFLAT = "\U0001d12f"
+M_DOUBLESHARP = "\U0001d12a"
+M_DOUBLEFLAT = "\U0001d12b"
+M_UPARROW = "\u2191"
+M_DOWNARROW = "\u2193"
+
 
 # Since this may not display on browsers, there are non-Unicode equivalents.
 
-MNU_SHARP = "#";
-MNU_FLAT = "b";
-MNU_NATURAL = "n";
+MNU_SHARP = "#"
+MNU_FLAT = "b"
+MNU_NATURAL = "n"
+MNU_HALFSHARP = "+"  # up a quarter tone
+MNU_HALFFLAT = (
+    "d"  # down a quarter tone (mirrored 'b', as the real glyph is a reversed flat)
+)
+MNU_ONEHALFSHARP = "#+"  # sharp + half-sharp = 1.5 sharps
+MNU_ONEHALFLAT = "bd"  # flat + half-flat = 1.5 flats
+MNU_DOUBLESHARP = "##"  # or "x" (the classical Figured-bass style)
+MNU_DOUBLEFLAT = "bb"
+MNU_UPARROW = "^"  # alias for half-sharp
+MNU_DOWNARROW = "v"  # alias for half-flat
+
+NOTESYMBOL_UNICODE_TO_ASCII = {
+    M_SHARP: MNU_SHARP,
+    M_NATURAL: MNU_NATURAL,
+    M_FLAT: MNU_FLAT,
+    M_HALFSHARP: MNU_HALFSHARP,
+    M_ONEHALFSHARP: MNU_ONEHALFSHARP,
+    M_HALFFLAT: MNU_HALFFLAT,
+    M_ONEHALFLAT: MNU_ONEHALFLAT,
+    M_DOUBLESHARP: MNU_DOUBLESHARP,
+    M_DOUBLEFLAT: MNU_DOUBLEFLAT,
+    M_UPARROW: MNU_UPARROW,
+    M_DOWNARROW: MNU_DOWNARROW,
+}
+
+NOTESYMBOL_INCREMENTS = {
+    M_NATURAL: 0,
+    M_SHARP: 1,
+    M_FLAT: -1,
+    M_DOUBLESHARP: 2,
+    M_DOUBLEFLAT: -2,
+    M_HALFSHARP: 0.5,
+    M_HALFFLAT: -0.5,
+    M_ONEHALFSHARP: 1.5,
+    M_ONEHALFLAT: -1.5,
+    # arrows are aliases of half sharp/flat:
+    M_UPARROW: 0.5,
+    M_DOWNARROW: -0.5,
+}
+
+# ASCII spellings share the same pitch offsets as their Unicode forms.
+NOTESYMBOL_INCREMENTS.update(
+    {
+        ascii_form: NOTESYMBOL_INCREMENTS[uni]
+        for uni, ascii_form in NOTESYMBOL_UNICODE_TO_ASCII.items()
+    }
+)
+
+# --- derived: every accepted spelling, longest-first, escaped ---
+NOTESYMBOL_SPELLINGS = sorted(
+    set(NOTESYMBOL_UNICODE_TO_ASCII) | set(NOTESYMBOL_UNICODE_TO_ASCII.values()),
+    key=len,
+    reverse=True,
+)
+
+ACCIDENTALS = re.compile("|".join(re.escape(s) for s in NOTESYMBOL_SPELLINGS))
 
 # This constant is used for parsing note names into keys.
 
-RE_NOTEPARSE = "(?P<basenotename>[A-Z](#|b|n|" + M_FLAT + "|" + M_NATURAL \
-    + "|"+ M_SHARP + ")*)";
+RE_NOTEPARSE = re.compile(
+    rf"^(?P<letter>[A-G])(?P<inflect>(?:{ACCIDENTALS.pattern})*)$"
+)
 
 # Constants used for the nseq_type arguments in noteseqs. See scales.py for
 # more information.
 
-NSEQ_SCALE = 0; # Used for specifying scales.
-NSEQ_CHORD = 1; # Used for specifying chords.
+NSEQ_SCALE = 0  # Used for specifying scales.
+NSEQ_CHORD = 1  # Used for specifying chords.
 
 # Several competing approaches were timed for character replacement in Python
 # strings.  The quickest result came from using the replace function. For more
-# information, see: 
+# information, see:
 # http://stackoverflow.com/questions/2484156/ \
 #    is-str-replace-replace-ad-nauseam-a-standard-idiom-in-python
 
-def un_unicode_accdtls(str_note):
-    """ Turns all Unicode musical characters in str_note to their ASCII 
-        equivalent, and returns the result.
-    
-        Note: the function is intended for viewing musical scales through
-        deficient browsers like IE 6 and 7. Characters may appear as blocks
-        in these environments.
-    """
-    return str_note.replace(M_FLAT, MNU_FLAT).replace(M_SHARP, 
-        MNU_SHARP).replace(M_NATURAL, MNU_NATURAL);
 
-# The following class seq_dict is used as a multiple key map to noteseq 
-# instances, which are defined in scales.poy. However, seq_dict instances are
+def un_unicode_accdtls(str_note: str) -> str:
+    """Returns *str_note* with Unicode accidentals replaced by ASCII forms.
+
+    Maps ♭/♯/♮ to ``b`` / ``#`` / ``n``. Intended for environments that cannot
+    display the Unicode music characters reliably.
+
+    Note: The function is intended for viewing musical scales through
+    deficient browsers like IE 6 and 7. Characters may appear as blocks
+    in these environments.
+
+    Args:
+        str_note: A note name that may contain Unicode accidentals.
+
+    Returns:
+        The same name using ASCII accidental characters only.
+
+    """
+
+    retval = str_note
+    for k, v in NOTESYMBOL_UNICODE_TO_ASCII.items():
+        retval = retval.replace(k, v)
+    return retval
+
+
+# The following class seq_dict is used as a multiple key map to noteseq
+# instances, which are defined in scales.py. However, seq_dict instances are
 # stored with temperament objects, which is why they are stored here.
 
-class seq_dict():
-    """ The seq_dict class acts as a dictionary for noteseq instances. It
-        allows users and programmers to look up noteseqs by name, by
-        abbreviation, and by the sequence of integers representing the
-        positions in the sequence. Each seq_dict should be assigned to one
-        dictionary.
-    """
-    
-    class nseqtype_ins_dict():
-        """ The nseqtype_ins_dict class represents a subdictionary of noteseq
-            instances sharing the same nseq_type. It is useful to split up
-            noteseqs by nseq_type, lest property lookup return the "wrong"
-            object. For example, a major 13 chord has the same pattern of 
-            integral positions as the major scale; i.e., [0, 2, 4, 5, 7, 9, 
-            11]. To look up the correct object of the two by pattern, the
-            nseq_type must be specified.
-        """
-        def __init__(self, nseq_type):
-            """ The constructed for nseqtype_ins_dict. This sets up seperate
-                dictionaries for names, abbreviations and integral position
-                dictionaries.
-            """
-            self.nseq_type = nseq_type;
-            self.name_dict = {};
-            self.abbrv_dict = {};
-            self.seqpos_dict = {};
-            
-    def __init__(self, nseq_types, nseq_temp):
-        """ The constructor for seq_dict. Arguments:
-            nseq_types: a list of possible nseq_type values for lookups.
-            nseq_temp: the associated temperament object.
-        """
-        self.nseq_temp = nseq_temp;
-        self.nseqtype_maps = {};
-        for i in nseq_types:
-            self.nseqtype_maps[i] = seq_dict.nseqtype_ins_dict(i);
 
-    def add_elem(self, elem, nseq_type, name_s, abbrv_s, seqpos):
-        """ This adds an element to seq_dict. The arguments:
-            elem: the element to add to seq_dict instance.
-            nseq_type: the type of the elemenet (such as scale or chord).
-            name_s: a string, or a sequence of strings. This provides names
-                as keys that map onto elem.
-            abbrv_s: a string, or a sequence of strings. This provides 
-                abbreviations as keys that map onto elem.
-            seqpos: a sequence. A tuple form will be used as a key that
-                maps onto elem.
-                
-            If nseq_type is not associated with any of the sub-dictionaries in
-            seq_dict, then this function exits.
+class seq_dict:
+    """A multi-key dictionary for note-sequence objects.
+
+    Looks up registered objects by their name, abbreviation, or integral position
+    pattern. Each instance belongs to one temperament.
+
+    """
+
+    class nseqtype_ins_dict:
+        """A sub-dictionary of note sequences sharing one ``nseq_type``.
+
+        It is useful to split up noteseqs by nseq_type, lest property lookup
+        return the "wrong" object. For example, a major 13 chord has the same
+        pattern of integral positions as the major scale; i.e.,
+        ``[0, 2, 4, 5, 7, 9, 11]``. To look up the correct object of the two by
+        pattern, the nseq_type must be specified.
+        """
+
+        def __init__(self, nseq_type: int) -> None:
+            """Creates empty name, abbreviation, and position maps.
+
+            Args:
+                nseq_type: A sequence kind (for example ``NSEQ_SCALE``).
+
+            """
+            self.nseq_type = nseq_type
+            self.name_dict: dict[str, Any] = {}
+            self.abbrv_dict: dict[str, Any] = {}
+            self.seqpos_dict: dict[tuple[int, ...], Any] = {}
+
+    def __init__(self, nseq_types: Sequence[int], nseq_temp: temperament) -> None:
+        """Creates a ``seq_dict`` for the given types and temperament.
+
+        Args:
+            nseq_types: A list of ``nseq_type`` values for lookups.
+            nseq_temp: The owning temperament (used for modulus when indexing).
+
+        """
+        self.nseq_temp = nseq_temp
+        self.nseqtype_maps: dict[int, seq_dict.nseqtype_ins_dict] = {}
+        for i in nseq_types:
+            self.nseqtype_maps[i] = seq_dict.nseqtype_ins_dict(i)
+
+    def add_elem(
+        self,
+        elem: Any,
+        nseq_type: int,
+        name_s: str | Sequence[str],
+        abbrv_s: str | Sequence[str],
+        seqpos: Sequence[int],
+    ) -> bool:
+        """Registers *elem* under names, abbreviations, and position pattern.
+
+        Args:
+            elem: The object to store (typically a ``noteseq`` instance).
+            nseq_type: The kind of element (scale, chord, …).
+            name_s: A name key, or sequence of name keys.
+            abbrv_s: An abbreviation key, or a sequence of abbreviation keys.
+            seqpos: A sequence of integral positions; it is stored as a sorted residue tuple
+                modulo the temperament size.
+
+        Returns:
+            ``True`` if registered; ``False`` if *nseq_type* has no sub-map.
+
         """
         if nseq_type not in self.nseqtype_maps:
-            return False;
-        sub_dictionary = self.nseqtype_maps[nseq_type];
-        
-# PKM - suspicious code. Replace:        
-        
-#        sub_dictionary.seqpos_dict[tuple(seqpos)] = elem;
+            return False
+        sub_dictionary = self.nseqtype_maps[nseq_type]
 
-# By:
-        ourmod = self.nseq_temp.no_keys;
-        ourtuple = tuple(sorted([i % ourmod for i in seqpos]));
-        sub_dictionary.seqpos_dict[ourtuple] = elem;
-
+        ourmod = self.nseq_temp.no_keys
+        ourtuple = tuple(sorted([i % ourmod for i in seqpos]))
+        sub_dictionary.seqpos_dict[ourtuple] = elem
 
         if isinstance(name_s, str):
-            sub_dictionary.name_dict[name_s] = elem;
+            sub_dictionary.name_dict[name_s] = elem
         else:
             for s in name_s:
-                sub_dictionary.name_dict[s] = elem;
+                sub_dictionary.name_dict[s] = elem
         if isinstance(abbrv_s, str):
-            sub_dictionary.abbrv_dict[abbrv_s] = elem;
+            sub_dictionary.abbrv_dict[abbrv_s] = elem
         else:
             for s in abbrv_s:
-                sub_dictionary.abbrv_dict[s] = elem;
-        return True;
+                sub_dictionary.abbrv_dict[s] = elem
+        return True
 
-# The next few functions, while relatively trivial, at least save some typing
-# time in practice.
+    def check_nseqby_subdict(self, nseq_type: int) -> bool:
+        """Returns whether a sub-dictionary exists for *nseq_type*.
 
-    def check_nseqby_subdict(self, nseq_type):
-        """ Checks if there is a subdictionary associated with nseq_type. """
-        return nseq_type in self.nseqtype_maps;
+        Args:
+            nseq_type: A sequence kind to look up.
 
-    def check_nseqby_name(self, nseq_type, name):
-        """ Checks if there is a noteseq with a given name. """
-        return name in self.nseqtype_maps[nseq_type].name_dict;
-        
-    def check_nseqby_abbrv(self, nseq_type, abbrv):
-        """ Checks if there is a noteseq with a given abbreviation. """
-        return abbrv in self.nseqtype_maps[nseq_type].abbrv_dict;
+        Returns:
+            ``True`` if that sub-map is present.
 
-    def check_nseqby_seqpos(self, nseq_type, seqpos):
-        """ Checks if there is a noteseq with a given sequence position. """
-        sortedseqpos = tuple(sorted(seqpos));
-        return sortedseqpos in self.nseqtype_maps[nseq_type].seqpos_dict;    
+        """
+        return nseq_type in self.nseqtype_maps
 
-    def get_nseqby_name(self, name, nseq_type):
-        """ Looks up a noteseq by name. """
-        return self.nseqtype_maps[nseq_type].name_dict[name];
-        
-    def get_nseqby_abbrv(self, abbrv, nseq_type):
-        """ Looks up a noteseq by abbreviation. """
-        return self.nseqtype_maps[nseq_type].abbrv_dict[abbrv];
+    def check_nseqby_name(self, nseq_type: int, name: str) -> bool:
+        """Returns whether a note sequence is registered under *name*.
 
-    def get_nseqby_seqpos(self, seqpos, nseq_type):
-        """ Looks up a noteseq by sequence position. """
-        sortedseqpos = tuple(sorted(seqpos));
-        return self.nseqtype_maps[nseq_type].seqpos_dict[sortedseqpos];
+        Args:
+            nseq_type: A sequence kind.
+            name: A full name key.
 
-class temperament():
-    """ A musical temperament is used to define the possible keys in music, 
-        and also the positions of keys relevant to each other. Our primary
-        example is the western or chromatic temperament, with 12 possible keys.
-        A temperament also defines which of the keys can be represented as
-        naturals (like "C", "D" and "E"), and which need to be represented with
-        accidentals (like "C#" and "Db".
-        
-        Doing anything more at the moment is overkill. For example, we are not
-        intereted in the possible frequencies for notes of a given key.
+        Returns:
+            ``True`` if *name* is present in that sub-map.
+
+        """
+        return name in self.nseqtype_maps[nseq_type].name_dict
+
+    def check_nseqby_abbrv(self, nseq_type: int, abbrv: str) -> bool:
+        """Returns whether a note sequence is registered under *abbrv*.
+
+        Args:
+            nseq_type: A sequence kind.
+            abbrv: An abbreviation key.
+
+        Returns:
+            ``True`` if *abbrv* is present in that sub-map.
+
+        """
+        return abbrv in self.nseqtype_maps[nseq_type].abbrv_dict
+
+    def check_nseqby_seqpos(self, nseq_type: int, seqpos: Sequence[int]) -> bool:
+        """Returns whether a note sequence matches the sorted *seqpos* pattern.
+
+        Args:
+            nseq_type: A sequence kind.
+            seqpos: Integral positions (order does not matter).
+
+        Returns:
+            ``True`` if that pattern is registered.
+
+        """
+        sortedseqpos = tuple(sorted(seqpos))
+        return sortedseqpos in self.nseqtype_maps[nseq_type].seqpos_dict
+
+    def get_nseqby_name(self, name: str, nseq_type: int) -> Any:
+        """Looks up a registered object by name.
+
+        Args:
+            name: A full name key.
+            nseq_type: A sequence kind.
+
+        Returns:
+            The registered object.
+
+        """
+        return self.nseqtype_maps[nseq_type].name_dict[name]
+
+    def get_nseqby_abbrv(self, abbrv: str, nseq_type: int) -> Any:
+        """Looks up a registered object by abbreviation.
+
+        Args:
+            abbrv: An abbreviation key.
+            nseq_type: A sequence kind.
+
+        Returns:
+            The registered object.
+
+        """
+        return self.nseqtype_maps[nseq_type].abbrv_dict[abbrv]
+
+    def get_nseqby_seqpos(self, seqpos: Sequence[int], nseq_type: int) -> Any:
+        """Looks up a registered object by sequence position pattern.
+
+        Args:
+            seqpos: Integral positions (order does not matter).
+            nseq_type: A sequence kind.
+
+        Returns:
+            The registered object.
+
+        """
+        sortedseqpos = tuple(sorted(seqpos))
+        return self.nseqtype_maps[nseq_type].seqpos_dict[sortedseqpos]
+
+
+class temperament:
+    """A musical temperament is used to define the possible keys in music,
+    and also the positions of keys relevant to each other. Our primary
+    example is the western or chromatic temperament, with 12 possible keys.
+    A temperament also defines which of the keys can be represented as
+    naturals (like "C", "D" and "E"), and which need to be represented with
+    accidentals (like "C#" and "Db".
     """
-    
-    def __init__(self, no_keys, nat_keys, nat_key_posn):
-        """ Initialiser. It contains the following arguments.
-            no_keys: the number of keys in the temperament. 
-            nat_keys: an array consisting of the names of the natural 
-                (unsharped or unflattened) keys in the temperament.
-            nat_key_posn: the position of the natural keys in the temperament.
-                These should correspond to the elements in nat_keys.
-                Positions are calculated base zero. 
-        """
-        self.no_keys = no_keys;
-        self.nat_keys = nat_keys;
-        self.nat_key_posn = nat_key_posn;
-        
-# Extra variable: no_nat_keys: number of natural keys.        
-        
-        self.no_nat_keys = min(len(nat_keys), len(nat_key_posn));
-        
-# Extra variable: nat_key_pos_lookup: key -> position (e.g. A -> 9, C->0).        
-        
-        self.nat_key_pos_lookup = {};
-        
-# Extra variable: post_lookup_nat_key: position -> key/None (e.g., 9->A, 0->C).        
-        
-        self.pos_lookup_nat_key = {};
-        
-# Extra variable: nat_key_lookup_order: looks up order of nat_keys (e.g, C->0,
-# D->1... B->6). Reverse translation available by self.nat_keys[order].
 
-        self.nat_key_lookup_order = {};
-        
+    def __init__(
+        self,
+        no_keys: int,
+        nat_keys: Sequence[str],
+        nat_key_posn: Sequence[int],
+    ) -> None:
+        """Initialises a temperament.
+
+        Args:
+            no_keys: The number of distinct pitch classes in the temperament.
+            nat_keys: The names of the natural (unaltered) keys.
+            nat_key_posn: Zero-based positions of those naturals; it must
+                correspond one-to-one with *nat_keys*.
+
+        """
+        self.no_keys = no_keys
+        self.nat_keys = list(nat_keys)
+        self.nat_key_posn = list(nat_key_posn)
+
+        # Extra variable: no_nat_keys: number of natural keys.
+        self.no_nat_keys = min(len(nat_keys), len(nat_key_posn))
+
+        # Extra variable: nat_key_pos_lookup: key -> position (e.g. A -> 9, C->0).
+        self.nat_key_pos_lookup: dict[str, int] = {}
+
+        # Extra variable: pos_lookup_nat_key: position -> key/None (e.g., 9->A, 0->C).
+        self.pos_lookup_nat_key: dict[int, str] = {}
+
+        # Extra variable: nat_key_lookup_order: looks up order of nat_keys (e.g, C->0,
+        # D->1... B->6). Reverse translation available by self.nat_keys[order].
+        self.nat_key_lookup_order: dict[str, int] = {}
+
         for i in range(self.no_nat_keys):
-            self.nat_key_pos_lookup[nat_keys[i]] = nat_key_posn[i];
-            self.pos_lookup_nat_key[nat_key_posn[i]] = nat_keys[i];
-            self.nat_key_lookup_order[nat_keys[i]] = i;
-        self.parsenote = re.compile(RE_NOTEPARSE);
-        
-#  Useful for dictionary lookup later.       
-        
-        self.seq_maps = seq_dict([NSEQ_SCALE, NSEQ_CHORD], self);
+            self.nat_key_pos_lookup[nat_keys[i]] = nat_key_posn[i]
+            self.pos_lookup_nat_key[nat_key_posn[i]] = nat_keys[i]
+            self.nat_key_lookup_order[nat_keys[i]] = i
+        self.parsenote = RE_NOTEPARSE
 
-    def note_parse(self, key):
-        """ Parses the name of a key into the tuple (natural key name,
-            sharp_or_flat count). For example "C#" is parsed into ("C", 1),
-            "Db" is parsed into ("D", -1), and "E" is parsed into ("E", 0).
-            As the reader may gather, negative numbers are used for 
-            flattened notes.
+        # Useful for dictionary lookup later.
+        self.seq_maps = seq_dict([NSEQ_SCALE, NSEQ_CHORD], self)
+
+    def note_parse(self, key: str) -> tuple[str, int] | None:
+        """Parses a key name into ``(natural_name, accidental_count)``.
+
+        Sharps count positive, flats negative. Examples: ``"C#"`` →
+        ``("C", 1)``, ``"Db"`` → ``("D", -1)``, ``"E"`` → ``("E", 0)``.
+
+        Args:
+            key: A key name to parse.
+
+        Returns:
+            ``(base_note, flat_sharp_adjustment)``, or ``None`` if *key* does
+            not match the note grammar.
+
         """
-        noteMatch = self.parsenote.match(key);
-        if noteMatch == None:
-            return None;
-        noteGroup = noteMatch.group('basenotename');
-        baseNote = noteGroup[0];
-        flatSharpAdj = 0;
-        for i in noteGroup[1:]:
-            if i in (M_FLAT + MNU_FLAT):
-                flatSharpAdj = flatSharpAdj - 1;
-            if i in (M_SHARP + MNU_SHARP):
-                flatSharpAdj = flatSharpAdj + 1;
-        return (baseNote, flatSharpAdj,);            
+        noteMatch = self.parsenote.match(key)
+        if noteMatch is None:
+            return None
+        baseNote = noteMatch.group("letter")
+        inflect = noteMatch.group("inflect") or ""
+        flatSharpAdj = 0
+        pos = 0
+        while pos < len(inflect):
+            token_match = ACCIDENTALS.match(inflect, pos)
+            if token_match is None:
+                return None
+            token = token_match.group(0)
+            try:
+                flatSharpAdj = flatSharpAdj + NOTESYMBOL_INCREMENTS[token]
+            except KeyError:
+                return None
+            pos = token_match.end()
+        return (baseNote, flatSharpAdj)
 
-    def get_pos_of_key(self, key):
-        """ Returns the position of the key in the temperament. """
-        key_parsed = self.note_parse(key); 
-        return self.nat_key_pos_lookup[key_parsed[0]] + key_parsed[1];
+    def get_pos_of_key(self, key: str) -> int:
+        """Returns the temperament position of *key*.
 
-    def get_key_of_pos(self, pos, desired_nat_note = None, 
-            sharp_not_flat = True):
-        """ Given a position in the temperament, this function attempts to
-            return the "best" key name corresponding to it. This is not a 
-            straight-forward reverse of get_pos_of_key, as there may be two
-            different keynames for the same position, with one preferred. For
-            example, "C# and "Db" are the same key, but "C# is preferred in an
-            A major scale. Fortunately, arguments are provided to indicate the
-            programmer's preference.
-            pos: the position inside the temperament.
-            desired_nat_note: the preferred natural key to start the key name.
-                For example "C" makes the function return "C#" instead of "Db".
-                If None, then the preference depends on...
-            sharp_not_flat: if True, returns the sharpened accidental form 
-                (e.g., "C#"); if False, returns the flattened accidental form
-                (i.e., "Db").
+        Args:
+            key: A key name (for example ``"C#"`` or ``"Db"``).
+
+        Returns:
+            Integer position in the temperament.
+
+        Raises:
+            ValueError: If *key* cannot be parsed.
+
         """
+        key_parsed = self.note_parse(key)
+        if key_parsed is None:
+            raise ValueError(f"Invalid key: {key!r}")
+        return self.nat_key_pos_lookup[key_parsed[0]] + key_parsed[1]
 
-# accdtls: number of sharps or flats to add to the output string.
+    def get_key_of_pos(
+        self,
+        pos: int,
+        desired_nat_note: str | None = None,
+        sharp_not_flat: bool = True,
+    ) -> str | None:
+        """Returns a preferred key name for temperament position *pos*.
 
+        It is not a pure inverse of ``get_pos_of_key``: the same pitch may have
+        several spellings (``C#`` vs ``Db``). The preference is controlled by the
+        other arguments.
+
+        Args:
+            pos: A position inside the temperament.
+            desired_nat_note: The preferred natural letter to start the spelling
+                (for example ``"C"`` yields ``"C#"`` rather than ``"Db"``). If
+                ``None``, preference follows *sharp_not_flat*.
+            sharp_not_flat: When *desired_nat_note* is ``None``, prefer sharp
+                spellings if ``True``, flat spellings if ``False``.
+
+        Returns:
+            Chosen key name, or ``None`` if no spelling can be formed.
+
+        """
+        # accdtls: number of sharps or flats to add to the output string.
         if desired_nat_note:
-            accdtls = pos - self.nat_key_pos_lookup[desired_nat_note];
-            accdtls = (accdtls % self.no_keys);
+            accdtls = pos - self.nat_key_pos_lookup[desired_nat_note]
+            accdtls = accdtls % self.no_keys
             if accdtls > (self.no_keys / 2):
-                accdtls = accdtls - self.no_keys;
+                accdtls = accdtls - self.no_keys
             if accdtls > 0:
-                return desired_nat_note + (M_SHARP * accdtls);
+                return desired_nat_note + (M_SHARP * accdtls)
             elif accdtls < 0:
-                return desired_nat_note + (M_FLAT * (-1 * accdtls));
+                return desired_nat_note + (M_FLAT * (-1 * accdtls))
             else:
-                return desired_nat_note;
+                return desired_nat_note
         else:
-            accdtls = 0;
+            accdtls = 0
             if (pos % self.no_keys) in self.pos_lookup_nat_key:
-                return self.pos_lookup_nat_key[pos % self.no_keys];
+                return self.pos_lookup_nat_key[pos % self.no_keys]
             elif sharp_not_flat:
                 while accdtls < self.no_keys:
-                    accdtls = accdtls - 1;
+                    accdtls = accdtls - 1
                     if ((pos + accdtls) % self.no_keys) in self.pos_lookup_nat_key:
-                        return self.pos_lookup_nat_key[(pos + accdtls) 
-                            % self.no_keys] + (M_SHARP * (-1 * accdtls));
+                        return self.pos_lookup_nat_key[
+                            (pos + accdtls) % self.no_keys
+                        ] + (M_SHARP * (-1 * accdtls))
             else:
                 while accdtls < self.no_keys:
-                    accdtls = accdtls + 1;
+                    accdtls = accdtls + 1
                     if ((pos + accdtls) % self.no_keys) in self.pos_lookup_nat_key:
-                        return self.pos_lookup_nat_key[(pos + accdtls) 
-                            % self.no_keys] + (M_FLAT * accdtls);
-        return None;
+                        return self.pos_lookup_nat_key[
+                            (pos + accdtls) % self.no_keys
+                        ] + (M_FLAT * accdtls)
+        return None
 
-    def get_note_sequence(self, key, pos_seq, nat_pos_seq = None, 
-        sharp_not_flat = True):
-        """ This function takes a key and a sequence of positions relative to
-            it. It returns a sequence of notes. Arguments:
-            key: the starting key; examples are "C", "C#" and "Db".
-            pos_seq: a list of positions relative to it in the temperament 
-                base 0). For example, in the Western/Chromatic temperament, a
-                key of "C" and a sequence of [0, 1] returns ["C", "C#].
-            nat_pos_seq: a list of numbers. These are used to calculate the
-                desired natural notes produced from the corresponding positions
-                in pos_seq. A number of 0 means to use the same natural note as
-                in key, a number of 1 means using the next natural note, and so
-                on. Examples for the Western/Chromatic scale:
-                    get_note_sequence("C", [0, 1], [0, 0]) -> ["C", "C#"]
-                    get_note_sequence("C", [0, 1], [0, 1]) -> ["C", "Dbb"]
-                    get_note_sequence("C", [0, 1], [0, 6]) -> ["C", "B##"]
-            sharp_not_flat: if nat_pos_seq is None, indicates whether notes 
-                with accidentals are preferred to have sharps (True) or flats
-                (False)
+    def get_note_sequence(
+        self,
+        key: str,
+        pos_seq: Sequence[int],
+        nat_pos_seq: Sequence[int] | None = None,
+        sharp_not_flat: bool = True,
+    ) -> list[str | None]:
+        """Returns note names for *key* plus relative positions *pos_seq*.
+
+        Args:
+            key: The starting key (for example ``"C"``, ``"C#"``, ``"Db"``).
+            pos_seq: Positions relative to *key* (base 0). For western
+                chromatic, ``key="C"`` and ``[0, 1]`` yields ``["C", "C#"]``.
+            nat_pos_seq: Optional natural-letter offsets for each entry in
+                *pos_seq* (``0`` = same letter as *key*, ``1`` = next natural,
+                …). If ``None``, spellings follow *sharp_not_flat*.
+            sharp_not_flat: When *nat_pos_seq* is ``None``, prefer sharps
+                (``True``) or flats (``False``) for accidentals.
+
+        Returns:
+            List of note-name strings (entries may be ``None`` if a position
+            cannot be spelled).
+
         """
-        base_key_pos = self.get_pos_of_key(key); 
-        result_pos_seq = [((base_key_pos + i) % self.no_keys) for i in pos_seq];
+        base_key_pos = self.get_pos_of_key(key)
+        result_pos_seq = [((base_key_pos + i) % self.no_keys) for i in pos_seq]
         if nat_pos_seq:
-            result_seq = [];
-            desired_nat_key = self.note_parse(key)[0];
-            desired_nat_key_posn = self.nat_keys.index(desired_nat_key);
+            result_seq: list[str | None] = []
+            key_parsed = self.note_parse(key)
+            if key_parsed is None:
+                raise ValueError(f"Invalid key: {key!r}")
+            desired_nat_key = key_parsed[0]
+            desired_nat_key_posn = self.nat_keys.index(desired_nat_key)
             for i in range(min(len(nat_pos_seq), len(result_pos_seq))):
-                des_nat_note = self.nat_keys[(desired_nat_key_posn
-                    + nat_pos_seq[i]) % self.no_nat_keys];
-                des_key = self.get_key_of_pos(result_pos_seq[i], des_nat_note);
-                result_seq.append(des_key);
-            return(result_seq);
+                des_nat_note = self.nat_keys[
+                    (desired_nat_key_posn + nat_pos_seq[i]) % self.no_nat_keys
+                ]
+                des_key = self.get_key_of_pos(result_pos_seq[i], des_nat_note)
+                result_seq.append(des_key)
+            return result_seq
         else:
-            return [self.get_key_of_pos(i, None, sharp_not_flat) for i in
-                result_pos_seq];
+            return [
+                self.get_key_of_pos(i, None, sharp_not_flat) for i in result_pos_seq
+            ]
 
-    def get_keyseq_notes(self, note_seq):
-        """ The reverse of get_note_sequence. This takes a sequence of notes
-            (note_seq) and converts it into [base key, position sequence];
-            this is returned by the function.
+    def get_keyseq_notes(self, note_seq: Sequence[str]) -> list[str | list[int]]:
+        """Converts note names to ``[base_key, relative_positions]``.
+
+        This is the inverse of ``get_note_sequence`` (without natural-letter constraints).
+
+        Args:
+            note_seq: Sequence of note names; first entry is the base key.
+
+        Returns:
+            ``[base_key, pos_seq]`` where *pos_seq* is relative to the first note.
+
         """
-        base_key = note_seq[0];
-        base_pos = self.get_pos_of_key(base_key);
-        pos_seq = [((self.get_pos_of_key(i) - base_pos) % self.no_keys) for
-            i in note_seq];
-        return [base_key, pos_seq];
+        base_key = note_seq[0]
+        base_pos = self.get_pos_of_key(base_key)
+        pos_seq = [
+            ((self.get_pos_of_key(i) - base_pos) % self.no_keys) for i in note_seq
+        ]
+        return [base_key, pos_seq]
 
-# The next few functions are rip-offs of seq_dict functions.
+    def add_elem(
+        self,
+        elem: Any,
+        nseq_type: int,
+        name_s: str | Sequence[str],
+        abbrv_s: str | Sequence[str],
+        seqpos: Sequence[int],
+    ) -> bool:
+        """Registers *elem* in this temperament's sequence map.
 
-    def add_elem(self, elem, nseq_type, name_s, abbrv_s, seqpos):
-        """ This adds an element to the dictionary inside the temperament. The
-            arguments:
-            elem: the element to add  to the dictionary .
-            nseq_type: the type of the elemenet (such as scale or chord).
-            name_s: a string, or a sequence of strings. This provides names
-                as keys that map onto elem.
-            abbrv_s: a string, or a sequence of strings. This provides 
-                abbreviations as keys that map onto elem.
-            seqpos: a sequence. A tuple form will be used as a key that
-                maps onto elem.
-                
-            If nseq_type is not associated with any of the sub-dictionaries in
-            the dictionary in the temperament, then this function exits.
+        Args:
+            elem: The object to store.
+            nseq_type: The kind of element (scale, chord, …).
+            name_s: A name key, or a sequence of name keys.
+            abbrv_s: An abbreviation key, or a sequence of abbreviation keys.
+            seqpos: An integral position pattern used as a lookup key.
+
+        Returns:
+            ``True`` if registered; ``False`` if *nseq_type* has no sub-map.
+
         """
-        return self.seq_maps.add_elem(elem, nseq_type, name_s, abbrv_s, 
-            seqpos);
+        return self.seq_maps.add_elem(elem, nseq_type, name_s, abbrv_s, seqpos)
 
-    def check_nseqby_subdict(self, nseq_type):
-        """ Checks if there is a subdictionary associated with nseq_type. """
-        return self.seq_maps.check_nseqby_subdict(nseq_type);
+    def check_nseqby_subdict(self, nseq_type: int) -> bool:
+        """Returns whether a sub-dictionary exists for *nseq_type*.
 
-    def check_nseqby_name(self, nseq_type, name):
-        """ Checks if there is a noteseq with a given name. """
-        return self.seq_maps.check_nseqby_name(nseq_type, name);
-        
-    def check_nseqby_abbrv(self, nseq_type, abbrv):
-        """ Checks if there is a noteseq with a given abbreviation. """
-        return self.seq_maps.check_nseqby_abbrv(nseq_type, abbrv);
+        Args:
+            nseq_type: A sequence kind.
 
-    def check_nseqby_seqpos(self, nseq_type, seqpos):
-        """ Checks if there is a noteseq with a given sequence position. """
-        return self.seq_maps.check_nseqby_seqpos(nseq_type, seqpos); 
+        Returns:
+            ``True`` if that sub-map is present.
 
-    def get_nseqby_name(self, name, nseq_type):
-        """ Looks up a noteseq (or anything else) by name. """
+        """
+        return self.seq_maps.check_nseqby_subdict(nseq_type)
+
+    def check_nseqby_name(self, nseq_type: int, name: str) -> bool:
+        """Returns whether a note sequence is registered under *name*.
+
+        Args:
+            nseq_type: A sequence kind.
+            name: A full name key.
+
+        Returns:
+            ``True`` if found.
+
+        """
+        return self.seq_maps.check_nseqby_name(nseq_type, name)
+
+    def check_nseqby_abbrv(self, nseq_type: int, abbrv: str) -> bool:
+        """Returns whether a note sequence is registered under *abbrv*.
+
+        Args:
+            nseq_type: A sequence kind.
+            abbrv: An abbreviation key.
+
+        Returns:
+            ``True`` if found.
+
+        """
+        return self.seq_maps.check_nseqby_abbrv(nseq_type, abbrv)
+
+    def check_nseqby_seqpos(self, nseq_type: int, seqpos: Sequence[int]) -> bool:
+        """Returns whether a note sequence matches *seqpos*.
+
+        Args:
+            nseq_type: A sequence kind.
+            seqpos: Integral positions.
+
+        Returns:
+            ``True`` if found.
+
+        """
+        return self.seq_maps.check_nseqby_seqpos(nseq_type, seqpos)
+
+    def get_nseqby_name(self, name: str, nseq_type: int) -> Any | None:
+        """Looks up a registered object by name, or ``None`` if missing.
+
+        Args:
+            name: A full name key.
+            nseq_type: A sequence kind.
+
+        Returns:
+            The registered object, or ``None``.
+
+        """
         if self.seq_maps.check_nseqby_name(nseq_type, name):
-            return self.seq_maps.get_nseqby_name(name, nseq_type);
+            return self.seq_maps.get_nseqby_name(name, nseq_type)
         else:
-            return None;
-        
-    def get_nseqby_abbrv(self, abbrv, nseq_type):
-        """ Looks up a noteseq (or anything else) by abbreviation. """
-        if self.seq_maps.check_nseqby_abbrv(nseq_type, abbrv):
-            return self.seq_maps.get_nseqby_abbrv(abbrv, nseq_type);
-        else:
-            return None;
+            return None
 
-    def get_nseqby_seqpos(self, seqpos, nseq_type):
-        """ Looks up a noteseq (or anything else) by sequence position. """
-        if self.seq_maps.check_nseqby_seqpos(nseq_type, seqpos):
-            return self.seq_maps.get_nseqby_seqpos(seqpos, nseq_type);
+    def get_nseqby_abbrv(self, abbrv: str, nseq_type: int) -> Any | None:
+        """Looks up a registered object by abbreviation, or ``None`` if missing.
+
+        Args:
+            abbrv: An abbreviation key.
+            nseq_type: A sequence kind.
+
+        Returns:
+            The registered object, or ``None``.
+
+        """
+        if self.seq_maps.check_nseqby_abbrv(nseq_type, abbrv):
+            return self.seq_maps.get_nseqby_abbrv(abbrv, nseq_type)
         else:
-            return None;
+            return None
+
+    def get_nseqby_seqpos(self, seqpos: Sequence[int], nseq_type: int) -> Any | None:
+        """Looks up a registered object by position pattern, or ``None``.
+
+        Args:
+            seqpos: Integral positions.
+            nseq_type: A sequence kind.
+
+        Returns:
+            The registered object, or ``None``.
+
+        """
+        if self.seq_maps.check_nseqby_seqpos(nseq_type, seqpos):
+            return self.seq_maps.get_nseqby_seqpos(seqpos, nseq_type)
+        else:
+            return None
 
 
 # We immediately use this class to define a Western or Chromatic temperament
 # object. Apart from useful for understanding the class, the object is used in
-# testing.
+# testing. We also have an example TET24Temp, although we don't use it in this
+# version of this library.
 
-CHROM_NAT_NOTES = ["C", "D", "E", "F", "G", "A", "B"];
-CHROM_NAT_NOTE_POS = [0, 2, 4, 5, 7, 9, 11];
-CHROM_SIZE = 12;
-WestTemp = temperament(CHROM_SIZE, CHROM_NAT_NOTES, CHROM_NAT_NOTE_POS);
-
+CHROM_NAT_NOTES = ["C", "D", "E", "F", "G", "A", "B"]
+CHROM_NAT_NOTE_POS = [0, 2, 4, 5, 7, 9, 11]
+CHROM_SIZE = 12
+WestTemp = temperament(CHROM_SIZE, CHROM_NAT_NOTES, CHROM_NAT_NOTE_POS)
+CHROM_NAT_NOTE_POS = [0, 2, 4, 5, 7, 9, 11]
+CHROM_24_TET_SIZE = 24
+CHROM_24_TET_NAT_NOTE_POS = [0, 4, 8, 10, 14, 18, 22]
+TET24Temp = temperament(CHROM_24_TET_SIZE, CHROM_NAT_NOTES, CHROM_24_TET_NAT_NOTE_POS)
