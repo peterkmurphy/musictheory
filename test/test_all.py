@@ -715,12 +715,16 @@ class TestZzSonoritiesAndChordTable(unittest.TestCase):
             self.assertIn(name, self.SONORITY_SLICES)
         self.assertIn("1\u20133\u20135 (Triad chords)", self.HEPTATONIC_SONORITIES)
         self.assertIn("1\u20133\u20135\u20137 (Seventh chords)", self.HEPTATONIC_SONORITIES)
-        self.assertIn("Interval II", self.DIMINISHED_SONORITIES)
-        self.assertEqual(self.SONORITY_SLICES["Interval II"], [0, 4])
-        self.assertIn("Four Notes IV", self.DIMINISHED_SONORITIES)
-        self.assertEqual(self.SONORITY_SLICES["Four Notes IV"], [0, 2, 4, 6])
-        self.assertIn("Four Notes V", self.DIMINISHED_SONORITIES)
-        self.assertEqual(self.SONORITY_SLICES["Four Notes V"], [0, 2, 4, 7])
+        self.assertIn("1\u20135 (Interval II)", self.DIMINISHED_SONORITIES)
+        self.assertEqual(self.SONORITY_SLICES["1\u20135 (Interval II)"], [0, 4])
+        self.assertIn("1\u20133\u20135\u20137 (Four Notes IV)", self.DIMINISHED_SONORITIES)
+        self.assertEqual(
+            self.SONORITY_SLICES["1\u20133\u20135\u20137 (Four Notes IV)"], [0, 2, 4, 6]
+        )
+        self.assertIn("1\u20133\u20135\u20138 (Four Notes V)", self.DIMINISHED_SONORITIES)
+        self.assertEqual(
+            self.SONORITY_SLICES["1\u20133\u20135\u20138 (Four Notes V)"], [0, 2, 4, 7]
+        )
         self.assertEqual(len(self.HEPTATONIC_SONORITIES), 47)
         self.assertEqual(len(self.HEPTATONIC_SONORITIES_RESERVE), 8)
         self.assertEqual(len(self.DIMINISHED_SONORITIES), 62)
@@ -752,12 +756,24 @@ class TestZzSonoritiesAndChordTable(unittest.TestCase):
         self.assertEqual(len(essential_major.rows), 17)
         self.assertEqual(
             self.DIMINISHED_SONORITIES_RESERVE,
-            ["Triad Reserve", "Four Notes Reserve"],
+            [
+                "1\u20132\u20137 (Triad Reserve)",
+                "1\u20133\u20134\u20137 (Four Notes Reserve)",
+            ],
         )
-        self.assertEqual(self.SONORITY_SLICES["Triad Reserve"], [0, 1, 6])
-        self.assertEqual(self.SONORITY_SLICES["Four Notes Reserve"], [0, 2, 3, 6])
-        self.assertNotIn("Triad Reserve", self.DIMINISHED_SONORITIES)
-        self.assertNotIn("Four Notes Reserve", self.DIMINISHED_SONORITIES)
+        self.assertEqual(
+            self.SONORITY_SLICES["1\u20132\u20137 (Triad Reserve)"], [0, 1, 6]
+        )
+        self.assertEqual(
+            self.SONORITY_SLICES["1\u20133\u20134\u20137 (Four Notes Reserve)"],
+            [0, 2, 3, 6],
+        )
+        self.assertNotIn(
+            "1\u20132\u20137 (Triad Reserve)", self.DIMINISHED_SONORITIES
+        )
+        self.assertNotIn(
+            "1\u20133\u20134\u20137 (Four Notes Reserve)", self.DIMINISHED_SONORITIES
+        )
         for name in self.HEPTATONIC_SONORITIES_RESERVE:
             self.assertIn(name, self.SONORITY_SLICES)
             self.assertNotIn(name, self.HEPTATONIC_SONORITIES)
@@ -781,12 +797,15 @@ class TestZzSonoritiesAndChordTable(unittest.TestCase):
             tuple(self.SONORITY_SLICES[n]) for n in self.DIMINISHED_SONORITIES
         ]
         self.assertEqual(len(dim_idx_tuples), len(set(dim_idx_tuples)))
-        self.assertEqual(self.DIMINISHED_SONORITIES[:3], [
-            "Interval I",
-            "Interval II",
-            "Interval III",
-        ])
-        self.assertEqual(self.SONORITY_SLICES["Interval III"], [0, 5])
+        self.assertEqual(
+            self.DIMINISHED_SONORITIES[:3],
+            [
+                "1\u20134 (Interval I)",
+                "1\u20135 (Interval II)",
+                "1\u20136 (Interval III)",
+            ],
+        )
+        self.assertEqual(self.SONORITY_SLICES["1\u20136 (Interval III)"], [0, 5])
         self.assertIn("1\u20133 (Power Third)", self.HEPTATONIC_SONORITIES)
         self.assertIn("1\u20134 (Power Fourth)", self.HEPTATONIC_SONORITIES)
         self.assertIn("1\u20136 (Power Sixth)", self.HEPTATONIC_SONORITIES)
@@ -916,13 +935,15 @@ class TestZzSonoritiesAndChordTable(unittest.TestCase):
         self.assertIn("<th>Sonorities</th>", html)
         for roman in ("I", "II", "III", "IV", "V", "VI", "VII", "VIII"):
             self.assertIn(f"<th>{roman}</th>", html)
-        self.assertIn("<td>Interval II</td>", html)
-        self.assertIn("<td>Four Notes IV</td>", html)
-        self.assertIn("<td>Interval III</td>", html)
-        self.assertNotIn("<td>Triad Reserve</td>", html)
-        self.assertNotIn("<td>Four Notes Reserve</td>", html)
-        self.assertNotIn("<td>Triad</td>", html)
-        self.assertNotIn("<td>Seventh</td>", html)
+        self.assertIn("<td>1\u20135 (Interval II)</td>", html)
+        self.assertIn("<td>1\u20133\u20135\u20137 (Four Notes IV)</td>", html)
+        self.assertIn("<td>1\u20136 (Interval III)</td>", html)
+        self.assertNotIn("<td>1\u20132\u20137 (Triad Reserve)</td>", html)
+        self.assertNotIn(
+            "<td>1\u20133\u20134\u20137 (Four Notes Reserve)</td>", html
+        )
+        self.assertNotIn("<td>Interval II</td>", html)
+        self.assertNotIn("<td>Four Notes IV</td>", html)
 
         calls: list[int] = []
 

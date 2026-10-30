@@ -179,12 +179,8 @@ This module turns a named scale and a key into a table of sonorities
   are not used in the tables.
 - `OCTATONIC_SONORITIES` — Is an alias of `DIMINISHED_SONORITIES`.
 
-Heptatonic labels look like `1–3–5 (Triad chords)`: a degree pattern
-plus a gloss (for both the active and reserve lists). Octatonic /
-diminished labels look like `Interval II` or `Four Notes V`: a size
-class plus a Roman ordinal. Octatonic reserve rows use fixed names such
-as `Triad Reserve` and `Four Notes Reserve`. Indices that are greater
-than or equal to the scale length wrap with `% len(scale)`.
+Sonority labels look like `1–3–5 (Triad chords)`: a degree pattern
+plus a gloss.
 
 - `sonorities_for_nseq_len(n, priority="all")` — Returns the heptatonic
   list if `n` is not 8, otherwise the diminished list; an optional

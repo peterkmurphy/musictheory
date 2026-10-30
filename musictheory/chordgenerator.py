@@ -52,14 +52,13 @@ from .temperament import M_FLAT, M_SHARP, NSEQ_CHORD, NSEQ_SCALE, WestTemp
 #
 # ``SONORITY_SLICES`` maps a **display row label** → 0-based degree indices
 # used to subslice a scale. Indices ≥ ``len(scale)`` wrap via ``% len(scale)``.
-# Heptatonic labels use 1-based degrees plus a gloss
-# (e.g. ``1–3–5 (Triad chords)``). Octatonic / diminished labels use
-# size class + Roman ordinal (e.g. ``Interval II``, ``Four Notes V``).
+# Sonority labels use 1-based degrees plus a gloss
+# (e.g. ``1–3–5 (Triad chords)``, ``1–3–5–7 (Four Notes IV)``).
 # ---------------------------------------------------------------------------
 
 
 def sonority_label(indices_0: Sequence[int], gloss: str) -> str:
-    """Builds ``1–3–5 (gloss)`` from 0-based indices (heptatonic rows)."""
+    """Builds ``1–3–5 (gloss)`` from 0-based indices."""
     degrees = "\u2013".join(str(i + 1) for i in indices_0)
     return f"{degrees} ({gloss})"
 
@@ -101,8 +100,8 @@ OCTATONIC_SIZE_NAME: dict[int, str] = {
 }
 
 
-def octatonic_sonority_label(indices_0: Sequence[int], ordinal: int) -> str:
-    """Builds ``Interval II`` / ``Four Notes V`` from slice length and order."""
+def octatonic_sonority_gloss(indices_0: Sequence[int], ordinal: int) -> str:
+    """Builds the gloss ``Interval II`` / ``Four Notes V`` from slice length."""
     size_name = OCTATONIC_SIZE_NAME[len(indices_0)]
     return f"{size_name} {int_to_roman(ordinal)}"
 
@@ -173,8 +172,9 @@ HEPTATONIC_RESERVE: list[tuple[list[int], str]] = [
 
 # Diminished / octatonic slices. Ordered by ascending slice length, then
 # lexicographic 0-based indices. Extension tones use compound indices
-# (9, 11, 12, 14, …); ``% 8`` unchanged. Labels are size class + Roman
-# ordinal within that class (see ``octatonic_sonority_label``).
+# (9, 11, 12, 14, …); ``% 8`` unchanged. Labels are
+# ``1–… (Interval II)`` / ``1–… (Four Notes V)`` via ``sonority_label`` and
+# ``octatonic_sonority_gloss``.
 DIMINISHED_IDXS: list[list[int]] = [
     [0, 3],
     [0, 4],
@@ -266,11 +266,13 @@ octatonic_ordinal_by_size: dict[int, int] = {}
 for idxs in DIMINISHED_IDXS:
     size = len(idxs)
     octatonic_ordinal_by_size[size] = octatonic_ordinal_by_size.get(size, 0) + 1
-    label = octatonic_sonority_label(idxs, octatonic_ordinal_by_size[size])
+    gloss = octatonic_sonority_gloss(idxs, octatonic_ordinal_by_size[size])
+    label = sonority_label(idxs, gloss)
     SONORITY_SLICES[label] = list(idxs)
     DIMINISHED_SONORITIES.append(label)
 
-for idxs, label in DIMINISHED_RESERVE:
+for idxs, gloss in DIMINISHED_RESERVE:
+    label = sonority_label(idxs, gloss)
     SONORITY_SLICES[label] = list(idxs)
     DIMINISHED_SONORITIES_RESERVE.append(label)
 
