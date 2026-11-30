@@ -280,10 +280,10 @@ pip install musictheory
 
 ## Testing
 
-Testing can be performed by executing the following code in the setup directory:
+From the repository root (after `pip install -e . pytest`):
 
 ```bash
-python -m test.test_all
+pytest tests -q
 ```
 
 ## License
