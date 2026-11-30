@@ -2,7 +2,6 @@ import sys
 import unittest
 from os import path
 
-sys.path.append(path.dirname(path.dirname(path.abspath(__file__))))
 from musictheory.musutility import (
     enl_seq,
     multislice,
@@ -197,6 +196,12 @@ class TestTemperament(unittest.TestCase):
     """This tests the temperament class. it also tests the seq_dict
     class and un_unicode_accdtls function, as they are associated.
     """
+
+    def tearDown(self):
+        # test_temperament_dict temporarily overwrites the global "Major"
+        # scale entry with a bare list; restore the catalogue object so later
+        # tests (under pytest's shared process) still see MajorScale.
+        MajorScale.register_with_temp()
 
     def setUp(self):
         self.chromabsrep = [
