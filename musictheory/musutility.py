@@ -57,7 +57,7 @@ def seqtostr(value: Sequence[object]) -> str:
     return ", ".join(str(i) for i in value)
 
 
-def rotate[T](seq: Sequence[T], offset: int) -> Sequence[T]:
+def rotate(seq: Sequence[T], offset: int) -> Sequence[T]:
     """Returns a copy of *seq* rotated left by *offset* places.
 
     Elements shifted off the front are appended at the end. A negative
@@ -131,7 +131,7 @@ def rotate_and_zero(seq: Sequence[int], offset: int, mod: int = 0) -> Sequence[i
     return scalar_addition(rotated_seq, 0 - first_elem, mod)
 
 
-def multislice[T](
+def multislice(
     seq: Sequence[T],
     indices: Sequence[int],
     mod: int = 0,
@@ -191,7 +191,7 @@ def repseq(
     return str_out
 
 
-def enl_seq[T](
+def enl_seq(
     seq_of_seq: Sequence[Sequence[T]],
     otherentries: Sequence[T],
 ) -> list[list[T]]:
